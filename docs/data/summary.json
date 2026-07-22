@@ -1,0 +1,37 @@
+{
+  "residue_sample_count": 16,
+  "residue_mappable_count": 16,
+  "co2_source_count": 13,
+  "co2_source_mappable_count": 13,
+  "total_annual_residue_tons": 3985203.9450000003,
+  "total_co2_potential_tpy": 501928.552239,
+  "material_classes": [
+    "Biomass ash",
+    "Boiler slag",
+    "Cement kiln dust",
+    "Coal bottom ash",
+    "Coal fly ash",
+    "Dry scrubber ash",
+    "Lime residue",
+    "Steel slag"
+  ],
+  "providers": [
+    "American Crystal Sugar Company",
+    "Arcelor Mittal Riverdale",
+    "Basin Electric Power Cooperative",
+    "Boswell Energy Center (Unit 3)",
+    "Eagle Materials Inc.",
+    "Leland Olds Power Station (Unit 1)",
+    "Leland Olds Power Station (Unit 2)",
+    "Minnkota Power (Milton R. Young) U1",
+    "Minnkota Power (Milton R. Young) U2",
+    "Ottertail Power (Big Stone)",
+    "Ottertail Power (Coyote Creek)",
+    "Packaging Corporation of America",
+    "Rainbow Energy Center"
+  ],
+  "priority_counts": {
+    "Medium": 13,
+    "Low": 3
+  }
+}

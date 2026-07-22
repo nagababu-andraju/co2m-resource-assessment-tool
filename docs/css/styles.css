@@ -1,0 +1,460 @@
+:root {
+  --und-green: #009A44;
+  --und-green-dark: #006b30;
+  --und-black: #000000;
+  --und-white: #ffffff;
+  --und-gray: #AEAEAE;
+  --und-light-gray: #f4f4f4;
+  --und-border: #d8d8d8;
+  --und-text: #111111;
+  --und-muted: #555555;
+  --und-table-head: #eeeeee;
+  --und-warning-bg: #fff8e6;
+  --und-warning-text: #6f4e00;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--und-white);
+  color: var(--und-text);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--und-green-dark);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.page-wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 36px;
+}
+
+/* Top UND ribbon */
+
+.und-topbar {
+  background: var(--und-black);
+  color: var(--und-white);
+  border-bottom: 5px solid var(--und-green);
+}
+
+.topbar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px 36px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
+}
+
+.logo-group {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.top-logo {
+  display: block;
+  object-fit: contain;
+}
+
+.und-logo {
+  height: 68px;
+  max-width: 280px;
+}
+
+.envergex-logo {
+  height: 62px;
+  max-width: 210px;
+  background: #ffffff;
+  padding: 4px 8px;
+}
+
+.college-name {
+  text-align: right;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.cper-name {
+  color: #d8d8d8;
+  font-size: 13px;
+}
+
+/* Intro */
+
+.intro-section {
+  padding-top: 44px;
+  padding-bottom: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 72%) minmax(260px, 28%);
+  gap: 32px;
+  align-items: center;
+}
+
+.intro-text {
+  min-width: 0;
+}
+
+.overview-figure {
+  border: 1px solid var(--und-border);
+  background: var(--und-white);
+  padding: 10px;
+}
+
+.overview-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.project-kicker {
+  display: inline-block;
+  color: var(--und-white);
+  background: var(--und-green);
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: 43px;
+  line-height: 1.12;
+  margin: 0 0 18px;
+  font-weight: 700;
+  max-width: 1050px;
+}
+
+h2 {
+  font-size: 25px;
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--und-green);
+}
+
+.lead {
+  font-size: 18px;
+  color: #333333;
+  max-width: 1020px;
+  margin: 0;
+}
+
+/* Summary cards */
+
+.summary-section {
+  margin: 24px 0 28px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.card {
+  background: var(--und-white);
+  border: 1px solid var(--und-border);
+  border-top: 5px solid var(--und-green);
+  padding: 18px;
+  min-height: 125px;
+}
+
+.card h3 {
+  margin: 0;
+  color: var(--und-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.card p {
+  margin: 12px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--und-black);
+}
+
+/* Main tool layout */
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.tool-sidebar {
+  background: var(--und-light-gray);
+  border: 1px solid var(--und-border);
+  padding: 20px;
+}
+
+.tool-sidebar h2 {
+  font-size: 21px;
+  border-bottom: 2px solid var(--und-green);
+}
+
+.tool-sidebar label {
+  display: block;
+  margin-top: 14px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.composition-title {
+  margin-top: 16px;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.user-location-marker {
+  font-weight: 700;
+}
+.tool-sidebar select,
+.tool-sidebar input,
+.tool-sidebar button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin-top: 6px;
+  border: 1px solid #bbbbbb;
+  font-size: 15px;
+}
+
+.tool-sidebar input:focus,
+.tool-sidebar select:focus {
+  outline: 3px solid rgba(0, 154, 68, 0.22);
+  border-color: var(--und-green);
+}
+
+.und-button {
+  background: var(--und-green);
+  color: var(--und-white);
+  border: 2px solid var(--und-green);
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+.und-button:hover {
+  background: var(--und-green-dark);
+  border-color: var(--und-green-dark);
+}
+
+.input-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.result-box {
+  margin-top: 14px;
+  padding: 13px;
+  background: var(--und-white);
+  border-left: 5px solid var(--und-green);
+  border-top: 1px solid var(--und-border);
+  border-right: 1px solid var(--und-border);
+  border-bottom: 1px solid var(--und-border);
+}
+
+.warning {
+  font-size: 13px;
+  color: var(--und-warning-text);
+  background: var(--und-warning-bg);
+  padding: 12px;
+  border-left: 4px solid #d69e2e;
+}
+
+.small {
+  font-size: 13px;
+  color: var(--und-muted);
+}
+
+.contact-box {
+  background: var(--und-white);
+  border: 1px solid var(--und-border);
+  padding: 16px;
+  margin-top: 18px;
+}
+
+.contact-box h2 {
+  font-size: 20px;
+}
+
+.contact-box p {
+  margin: 10px 0;
+}
+
+/* Map and table */
+
+.map-and-table {
+  min-width: 0;
+}
+
+#viewDiv {
+  height: 650px;
+  width: 100%;
+  border: 1px solid var(--und-border);
+  margin-bottom: 34px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--und-white);
+  border: 1px solid var(--und-border);
+  margin-top: 12px;
+}
+
+th,
+td {
+  padding: 11px;
+  border-bottom: 1px solid var(--und-border);
+  text-align: left;
+  font-size: 14px;
+  vertical-align: top;
+}
+
+th {
+  background: var(--und-table-head);
+  color: var(--und-black);
+  font-weight: 700;
+  border-bottom: 3px solid var(--und-green);
+}
+
+tbody tr:hover {
+  background: #f7fbf8;
+}
+
+/* Note */
+
+.method-note {
+  margin-top: 38px;
+  margin-bottom: 48px;
+  padding: 20px;
+  background: var(--und-light-gray);
+  border-left: 6px solid var(--und-green);
+}
+
+.method-note h2 {
+  font-size: 22px;
+}
+
+/* Footer */
+.disclaimer-section {
+  margin-top: 36px;
+  margin-bottom: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--und-border);
+}
+
+.disclaimer-section h2 {
+  font-size: 22px;
+}
+
+.disclaimer-section p {
+  font-size: 13px;
+  color: #333333;
+  line-height: 1.55;
+}
+.und-footer {
+  background: var(--und-black);
+  color: var(--und-white);
+  padding: 28px 0;
+  border-top: 5px solid var(--und-green);
+}
+
+.und-footer p {
+  margin-bottom: 0;
+  color: #eeeeee;
+}
+
+/* ArcGIS widget consistency */
+
+.esri-widget {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.esri-popup__header-title {
+  font-weight: 700;
+}
+
+/* Responsive */
+
+@media (max-width: 1050px) {
+  .tool-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .topbar-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .college-name {
+    text-align: left;
+  }
+  .intro-section {
+  grid-template-columns: 1fr;
+}
+
+.overview-figure {
+  max-width: 520px;
+}
+}
+
+@media (max-width: 650px) {
+  .page-wrap {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .topbar-inner {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .und-name {
+    font-size: 22px;
+  }
+
+  h1 {
+    font-size: 32px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  #viewDiv {
+    height: 500px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+  .map-note {
+  margin: -4px 0 14px;
+  color: #333333;
+  font-size: 14px;
+  max-width: 1000px;
+}
+
+.map-note strong {
+  color: var(--und-green-dark);
+}
+}

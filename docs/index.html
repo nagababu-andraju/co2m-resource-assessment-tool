@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CO₂ Mineralization Resource Assessment Tool | University of North Dakota</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="https://js.arcgis.com/5.1/esri/themes/light/main.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="module" src="https://js.arcgis.com/5.1/"></script>
+</head>
+
+<body>
+  <header class="und-topbar">
+    <div class="topbar-inner">
+      <div class="logo-group">
+        <img src="assets/und-logo.png" alt="University of North Dakota" class="top-logo und-logo" />
+        <img src="assets/envergex-logo.png" alt="Envergex" class="top-logo envergex-logo" />
+      </div>
+
+      <div class="college-name">
+        <div>College of Engineering &amp; Mines</div>
+        <div class="cper-name">Center for Process Engineering Research (CPER)</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="intro-section">
+      <div class="intro-text">
+        <div class="project-kicker">Carbon Management</div>
+
+        <h1>Industrial Residue CO₂ Mineralization Resource Assessment Tool (DE-FE0032244)</h1>
+
+        <p class="lead">
+          This screening-level GIS and materials calculator supports evaluation of industrial
+          residue opportunities for CO₂ mineralization. The tool combines project residue data,
+          estimated CO₂ uptake, breakeven transport-radius screening, and a chemistry-based
+          theoretical CO₂ uptake calculator.
+        </p>
+      </div>
+
+      <div class="overview-figure">
+        <img src="assets/project-overview.png" alt="CO₂ mineralization project overview" />
+      </div>
+    </section>
+
+    <section class="summary-section">
+      <h2>Resource Assessment Summary</h2>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Residue Samples</h3>
+          <p id="sampleCount">--</p>
+        </div>
+
+        <div class="card">
+          <h3>Mappable Residue Sites</h3>
+          <p id="mappableResidues">--</p>
+        </div>
+
+        <div class="card">
+          <h3>Total Residue Availability</h3>
+          <p id="totalResidue">--</p>
+        </div>
+
+        <div class="card">
+          <h3>Estimated CO₂ Potential</h3>
+          <p id="totalCO2Potential">--</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-grid">
+      <aside class="tool-sidebar">
+        <h2>Evaluate Your Material</h2>
+
+        <p class="small">
+          Enter material type, composition, available quantity, and location. The tool estimates
+          practical CO₂ uptake, annual CO₂ uptake potential, and screening-level breakeven radii.
+        </p>
+
+        <label for="userMaterialType">Material type</label>
+        <select id="userMaterialType">
+          <option value="">Select material type</option>
+        </select>
+
+        <label for="availableTons">Amount available</label>
+        <input id="availableTons" type="number" step="1" placeholder="tons/year" />
+
+        <label for="userCity">Material location city</label>
+        <input id="userCity" type="text" placeholder="e.g., Grand Forks" />
+
+        <label for="userState">Material location state</label>
+        <input id="userState" type="text" placeholder="e.g., ND" />
+
+        <p class="small composition-title">Composition, wt%</p>
+
+        <div class="input-grid">
+          <input id="cao" type="number" step="0.01" placeholder="CaO wt%" />
+          <input id="caco3" type="number" step="0.01" placeholder="CaCO₃ wt%" />
+          <input id="mgo" type="number" step="0.01" placeholder="MgO wt%" />
+          <input id="na2o" type="number" step="0.01" placeholder="Na₂O wt%" />
+          <input id="k2o" type="number" step="0.01" placeholder="K₂O wt%" />
+          <input id="so3" type="number" step="0.01" placeholder="SO₃ wt%" />
+          <input id="kcl" type="number" step="0.01" placeholder="KCl wt%" />
+        </div>
+
+        <button id="calculateBtn" class="und-button">Evaluate Material</button>
+
+        <div class="result-box">
+          <strong>Theoretical CO₂ uptake:</strong>
+          <span id="uptakeResult">--</span>
+        </div>
+
+        <div class="result-box">
+          <strong>Estimated practical CO₂ uptake:</strong>
+          <span id="practicalUptakeResult">--</span>
+        </div>
+
+        <div class="result-box">
+          <strong>Estimated annual CO₂ uptake:</strong>
+          <span id="userCO2PotentialResult">--</span>
+        </div>
+
+        <div class="result-box">
+          <strong>Economic breakeven radius:</strong>
+          <span id="userEconomicRadiusResult">--</span>
+        </div>
+
+        <div class="result-box">
+          <strong>Carbon breakeven radius:</strong>
+          <span id="userCarbonRadiusResult">--</span>
+        </div>
+
+        <p class="warning">
+          This is a screening estimate. Practical CO₂ uptake is estimated from theoretical
+          uptake using project-informed adjustment factors. Actual performance requires laboratory
+          testing, engineering design, and site-specific transport analysis.
+        </p>
+
+        <div class="contact-box">
+          <h2>Project Contact</h2>
+
+          <p>
+            <strong>Johannes Van der Watt</strong><br />
+            Research Asst. Professor
+          </p>
+
+          <p>
+            <a href="mailto:johannes.vanderwatt@UND.edu">johannes.vanderwatt@UND.edu</a><br />
+            701.777.5177
+          </p>
+
+          <p>
+            Collaborative Energy Complex Room 246C<br />
+            2844 Campus Road Stop 8153<br />
+            Grand Forks, ND 58202-8153
+          </p>
+        </div>
+      </aside>
+
+      <section class="map-and-table">
+        <h2>Interactive Resource Map</h2>
+
+        <p class="map-note">
+          The shaded map region summarizes project-scale screening areas for industrial
+          residue CO₂ mineralization. The green shade represents economic breakeven
+          screening potential, while the blue shade represents carbon breakeven screening
+          potential.
+        </p>
+
+        <div id="viewDiv"></div>
+
+        <h2>Residue Material Screening Summary</h2>
+
+        <table id="rankingTable">
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Annual Residue (t/yr)</th>
+              <th>CO₂ Uptake (wt%)</th>
+              <th>CO₂ Potential (t/yr)</th>
+              <th>Priority</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </section>
+
+    <section class="method-note">
+      <h2>Important Use Note</h2>
+      <p>
+        This tool is intended for screening and communication. Suitability scores are not
+        final siting recommendations. They are designed to compare opportunities and guide
+        additional analysis, testing, life-cycle assessment, techno-economic analysis, and
+        partner review.
+      </p>
+    </section>
+  </main>
+
+  <section class="disclaimer-section page-wrap">
+    <h2>Disclaimer</h2>
+
+    <p>
+      <strong>DOE:</strong> This material is based upon work supported by the Department
+      of Energy under Award Number FE0032244. This was prepared as an account of work
+      sponsored by an agency of the United States Government. Neither the United States
+      Government nor any agency thereof, nor any of their employees, makes any warranty,
+      express or implied, or assumes any legal liability or responsibility for the accuracy,
+      completeness, or usefulness of any information, apparatus, product, or process
+      disclosed, or represents that its use would not infringe privately owned rights.
+      Reference herein to any specific commercial product, process, or service by trade name,
+      trademark, manufacturer, or otherwise does not necessarily constitute or imply its
+      endorsement, recommendation, or favoring by the United States Government or any agency
+      thereof. The views and opinions of authors expressed herein do not necessarily state or
+      reflect those of the United States Government or any agency thereof.
+    </p>
+
+    <p>
+      <strong>NDIC:</strong> This tool was developed by the University of North Dakota
+      pursuant to an agreement with the Industrial Commission of North Dakota, which
+      partially funded the project through the Lignite Research Program.
+      Contract No. FY23-102-253.
+    </p>
+  </section>
+
+  <footer class="und-footer">
+    <div class="page-wrap">
+      <strong>University of North Dakota</strong>
+      <p>
+        Screening-level public prototype for the CO₂ mineralization resource assessment project.
+        
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

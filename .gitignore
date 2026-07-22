@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+*.xlsx
+*.xls
+data/raw/
+.DS_Store
