@@ -1,0 +1,136 @@
+{
+  "data_version": "appendix-j-20261117",
+  "source_workbook": "Appendix J _Nag.xlsx",
+  "source_sheet": "Add to Link",
+  "units": "Source kt/year; website tonnes/year internally",
+  "rows": [
+    {
+      "sample_id": "EM_CKD_01",
+      "sample_number": 1,
+      "annual_residue_tons": 50000.0,
+      "best_co2_uptake_wt_pct": 14.0,
+      "best_co2_uptake_kg_per_ton_residue": 140.0,
+      "co2_potential_tpy": 7000.0
+    },
+    {
+      "sample_id": "ACS_STOKERASH_01",
+      "sample_number": 2,
+      "annual_residue_tons": 40000.0,
+      "best_co2_uptake_wt_pct": 11.0,
+      "best_co2_uptake_kg_per_ton_residue": 110.0,
+      "co2_potential_tpy": 4400.0
+    },
+    {
+      "sample_id": "ACS_SPENTLIME_01",
+      "sample_number": 3,
+      "annual_residue_tons": 360000.0,
+      "best_co2_uptake_wt_pct": 0.0,
+      "best_co2_uptake_kg_per_ton_residue": 0.0,
+      "co2_potential_tpy": 0.0
+    },
+    {
+      "sample_id": "OTP_CC_DSA_01",
+      "sample_number": 4,
+      "annual_residue_tons": 130000.0,
+      "best_co2_uptake_wt_pct": 5.1,
+      "best_co2_uptake_kg_per_ton_residue": 51.0,
+      "co2_potential_tpy": 6630.0
+    },
+    {
+      "sample_id": "OTP_BS_DSA_01",
+      "sample_number": 5,
+      "annual_residue_tons": 40000.0,
+      "best_co2_uptake_wt_pct": 13.7,
+      "best_co2_uptake_kg_per_ton_residue": 137.0,
+      "co2_potential_tpy": 5480.0
+    },
+    {
+      "sample_id": "BEPC_DSA_01",
+      "sample_number": 6,
+      "annual_residue_tons": 890000.0,
+      "best_co2_uptake_wt_pct": 11.0,
+      "best_co2_uptake_kg_per_ton_residue": 110.0,
+      "co2_potential_tpy": 97900.0
+    },
+    {
+      "sample_id": "REC_FA_01",
+      "sample_number": 7,
+      "annual_residue_tons": 480000.0,
+      "best_co2_uptake_wt_pct": 2.0,
+      "best_co2_uptake_kg_per_ton_residue": 20.0,
+      "co2_potential_tpy": 9600.0
+    },
+    {
+      "sample_id": "LO_U1_FA_01",
+      "sample_number": 8,
+      "annual_residue_tons": 80000.0,
+      "best_co2_uptake_wt_pct": 10.0,
+      "best_co2_uptake_kg_per_ton_residue": 100.0,
+      "co2_potential_tpy": 8000.0
+    },
+    {
+      "sample_id": "LO_U2_FA_01",
+      "sample_number": 9,
+      "annual_residue_tons": 60000.0,
+      "best_co2_uptake_wt_pct": 10.0,
+      "best_co2_uptake_kg_per_ton_residue": 100.0,
+      "co2_potential_tpy": 6000.0
+    },
+    {
+      "sample_id": "PCA_BIOMASSASH_01",
+      "sample_number": 10,
+      "annual_residue_tons": 20000.0,
+      "best_co2_uptake_wt_pct": 25.0,
+      "best_co2_uptake_kg_per_ton_residue": 250.0,
+      "co2_potential_tpy": 5000.0
+    },
+    {
+      "sample_id": "BEC_U3_DSA_01",
+      "sample_number": 11,
+      "annual_residue_tons": 150000.0,
+      "best_co2_uptake_wt_pct": 5.6,
+      "best_co2_uptake_kg_per_ton_residue": 56.0,
+      "co2_potential_tpy": 8400.0
+    },
+    {
+      "sample_id": "LO_U1_BOTTOMASH_01",
+      "sample_number": 12,
+      "annual_residue_tons": 20000.0,
+      "best_co2_uptake_wt_pct": 1.7,
+      "best_co2_uptake_kg_per_ton_residue": 17.0,
+      "co2_potential_tpy": 340.0
+    },
+    {
+      "sample_id": "OTP_CC_BOILERSLAG_01",
+      "sample_number": 13,
+      "annual_residue_tons": 120000.0,
+      "best_co2_uptake_wt_pct": 2.3,
+      "best_co2_uptake_kg_per_ton_residue": 23.0,
+      "co2_potential_tpy": 2760.0
+    },
+    {
+      "sample_id": "AM_RIVERDALE_STEELSLAG_01",
+      "sample_number": 14,
+      "annual_residue_tons": 200000.0,
+      "best_co2_uptake_wt_pct": 11.5,
+      "best_co2_uptake_kg_per_ton_residue": 115.0,
+      "co2_potential_tpy": 23000.0
+    },
+    {
+      "sample_id": "MRY_U1_FA_01",
+      "sample_number": 15,
+      "annual_residue_tons": 40000.0,
+      "best_co2_uptake_wt_pct": 9.1,
+      "best_co2_uptake_kg_per_ton_residue": 91.0,
+      "co2_potential_tpy": 3640.0
+    },
+    {
+      "sample_id": "MRY_U2_FA_01",
+      "sample_number": 16,
+      "annual_residue_tons": 50000.0,
+      "best_co2_uptake_wt_pct": 9.1,
+      "best_co2_uptake_kg_per_ton_residue": 91.0,
+      "co2_potential_tpy": 4550.0
+    }
+  ]
+}
