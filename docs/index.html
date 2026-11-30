@@ -47,6 +47,7 @@
 
     <section class="summary-section">
       <h2>Resource Assessment Summary</h2>
+      <p class="small">Updated from the supplied Appendix J data. Headline totals follow the workbook rounding; all quantities use metric tonnes.</p>
 
       <div class="cards">
         <div class="card">
@@ -86,7 +87,12 @@
         </select>
 
         <label for="availableTons">Amount available</label>
-        <input id="availableTons" type="number" step="1" placeholder="tons/year" />
+        <input id="availableTons" type="number" min="0" step="any" placeholder="annual quantity" />
+        <label for="availableUnit">Quantity unit</label>
+        <select id="availableUnit">
+          <option value="t">tonnes/year</option>
+          <option value="kt">kt/year (1,000 tonnes/year)</option>
+        </select>
 
         <label for="userCity">Material location city</label>
         <input id="userCity" type="text" placeholder="e.g., Grand Forks" />
@@ -106,7 +112,22 @@
           <input id="kcl" type="number" step="0.01" placeholder="KCl wt%" />
         </div>
 
-        <button id="calculateBtn" class="und-button">Evaluate Material</button>
+        <div class="calc-benchmark-controls" style="margin-top:14px;padding:10px;border:1px solid #c9c9c9;background:white">
+          <strong>Processing cost and emissions</strong>
+          <p class="small" style="margin:6px 0">Where the selected material lacks cost or emissions data, you may enter your own values. Existing project benchmark values are used when available.</p>
+          <label for="userLcopOverride">Optional base LCOP ($/tonne product)</label>
+          <input id="userLcopOverride" type="number" min="0" step="any" placeholder="Use project benchmark, or enter value" />
+          <label for="userGwpOverride">Optional processing GWP (kg CO₂e/tonne)</label>
+          <input id="userGwpOverride" type="number" min="0" step="any" placeholder="Use project benchmark, or enter value" />
+          <label style="display:flex;align-items:start;gap:8px;margin:10px 0;font-size:12px;line-height:1.4">
+            <input id="useProxyForMissing" type="checkbox" checked style="width:16px;min-width:16px;height:16px;margin:2px 0" />
+            Use <strong>illustrative cross-material medians</strong> for missing LCOP/GWP. These are not measurements of this material. Uncheck to require entered values.
+          </label>
+          <p id="benchmarkStatus" class="small" style="margin:6px 0" role="status" aria-live="polite">Proxy is used only if a matching project benchmark is unavailable.</p>
+        </div>
+        <button id="calculateBtn" class="und-button" disabled>Evaluate Material</button>
+        <p id="calculatorStatus" class="small" role="status" aria-live="polite"></p>
+        <p class="small"><strong>How inputs affect the map:</strong> Composition determines CO₂ uptake and annual potential. Quantity also adjusts the estimated cost and processing-emissions benchmarks, and therefore the radii. A different location moves the site-specific circles; project-wide regions stay independent of user input.</p>
 
         <div class="result-box">
           <strong>Theoretical CO₂ uptake:</strong>
@@ -139,6 +160,10 @@
           testing, engineering design, and site-specific transport analysis.
         </p>
 
+        <p class="small"><strong>Calculation benchmarks:</strong> Assumed residue selling price: $80/tonne.
+          Cement GWP: 896 kg CO&#8322;e/tonne. Trucking: $0.20 per tonne-mile and
+          3.69 kg CO&#8322;e per tonne-mile.</p>
+
         <div class="contact-box">
           <h2>Project Contact</h2>
 
@@ -165,22 +190,23 @@
 
         <p class="map-note">
           The shaded map region summarizes project-scale screening areas for industrial
-          residue CO₂ mineralization. The green shade represents economic breakeven
+          residue CO&#8322; mineralization. The green shade represents economic breakeven
           screening potential, while the blue shade represents carbon breakeven screening
           potential.
         </p>
-
         <div id="viewDiv"></div>
 
         <h2>Residue Material Screening Summary</h2>
+        <p class="small">Quantities, CO&#8322; potentials, and scores use the updated workbook values. 1 kt = 1,000 tonnes. Score uses the seven-criterion method reconstructed from the 16 previous records, including neutral location ratings where distance data are missing.</p>
 
+        <p class="small" id="tableStatus" role="status" aria-live="polite"></p>
         <table id="rankingTable">
           <thead>
             <tr>
               <th>Material</th>
-              <th>Annual Residue (t/yr)</th>
+              <th>Annual Residue (kt/yr)</th>
               <th>CO₂ Uptake (wt%)</th>
-              <th>CO₂ Potential (t/yr)</th>
+              <th>CO₂ Potential (kt/yr)</th>
               <th>Priority</th>
               <th>Score</th>
             </tr>
@@ -240,6 +266,6 @@ Reference herein to any specific commercial product, process, or service by trad
   </footer>
 
   <script src="js/config.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=co2m-final-overlay-20261123"></script>
 </body>
 </html>

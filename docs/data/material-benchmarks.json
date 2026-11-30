@@ -1,0 +1,134 @@
+{
+  "data_version": "appendix-j-20261117",
+  "scoring_method": "Reconstructed and verified against all 16 historical records; four logistic ratings held neutral (3/5).",
+  "rows": [
+    {
+      "sample_id": "EM_CKD_01",
+      "material": "Cement Kiln Dust",
+      "material_class": "Cement kiln dust",
+      "confidence_score": 5,
+      "lcop_usd_per_tonne": 30.0,
+      "processing_gwp_kg_co2e_per_tonne": 14.0
+    },
+    {
+      "sample_id": "ACS_STOKERASH_01",
+      "material": "Stoker Boiler Ash",
+      "material_class": "Biomass ash",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": null,
+      "processing_gwp_kg_co2e_per_tonne": null
+    },
+    {
+      "sample_id": "ACS_SPENTLIME_01",
+      "material": "Spent Lime",
+      "material_class": "Lime residue",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": null,
+      "processing_gwp_kg_co2e_per_tonne": null
+    },
+    {
+      "sample_id": "OTP_CC_DSA_01",
+      "material": "Dry Scrubber Ash",
+      "material_class": "Dry scrubber ash",
+      "confidence_score": 5,
+      "lcop_usd_per_tonne": 25.0,
+      "processing_gwp_kg_co2e_per_tonne": 36.0
+    },
+    {
+      "sample_id": "OTP_BS_DSA_01",
+      "material": "Dry Scrubber Ash",
+      "material_class": "Dry scrubber ash",
+      "confidence_score": 5,
+      "lcop_usd_per_tonne": 25.0,
+      "processing_gwp_kg_co2e_per_tonne": 36.0
+    },
+    {
+      "sample_id": "BEPC_DSA_01",
+      "material": "Dry Scrubber Ash",
+      "material_class": "Dry scrubber ash",
+      "confidence_score": 5,
+      "lcop_usd_per_tonne": 25.0,
+      "processing_gwp_kg_co2e_per_tonne": 36.0
+    },
+    {
+      "sample_id": "REC_FA_01",
+      "material": "Fly Ash",
+      "material_class": "Coal fly ash",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": 60.0,
+      "processing_gwp_kg_co2e_per_tonne": 12.8
+    },
+    {
+      "sample_id": "LO_U1_FA_01",
+      "material": "Fly Ash",
+      "material_class": "Coal fly ash",
+      "confidence_score": 5,
+      "lcop_usd_per_tonne": 60.0,
+      "processing_gwp_kg_co2e_per_tonne": 130.0
+    },
+    {
+      "sample_id": "LO_U2_FA_01",
+      "material": "Fly Ash",
+      "material_class": "Coal fly ash",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": 60.0,
+      "processing_gwp_kg_co2e_per_tonne": 130.0
+    },
+    {
+      "sample_id": "PCA_BIOMASSASH_01",
+      "material": "Biomass Ash",
+      "material_class": "Biomass ash",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": null,
+      "processing_gwp_kg_co2e_per_tonne": null
+    },
+    {
+      "sample_id": "BEC_U3_DSA_01",
+      "material": "Dry Scrubber Ash",
+      "material_class": "Dry scrubber ash",
+      "confidence_score": 5,
+      "lcop_usd_per_tonne": 25.0,
+      "processing_gwp_kg_co2e_per_tonne": 36.0
+    },
+    {
+      "sample_id": "LO_U1_BOTTOMASH_01",
+      "material": "Bottom Ash",
+      "material_class": "Coal bottom ash",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": 20.0,
+      "processing_gwp_kg_co2e_per_tonne": 12.8
+    },
+    {
+      "sample_id": "OTP_CC_BOILERSLAG_01",
+      "material": "Boiler Slag",
+      "material_class": "Boiler slag",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": 20.0,
+      "processing_gwp_kg_co2e_per_tonne": 12.8
+    },
+    {
+      "sample_id": "AM_RIVERDALE_STEELSLAG_01",
+      "material": "Steel Slag (C-fines)",
+      "material_class": "Steel slag",
+      "confidence_score": 5,
+      "lcop_usd_per_tonne": 30.0,
+      "processing_gwp_kg_co2e_per_tonne": 14.0
+    },
+    {
+      "sample_id": "MRY_U1_FA_01",
+      "material": "Fly Ash",
+      "material_class": "Coal fly ash",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": 60.0,
+      "processing_gwp_kg_co2e_per_tonne": 130.0
+    },
+    {
+      "sample_id": "MRY_U2_FA_01",
+      "material": "Fly Ash",
+      "material_class": "Coal fly ash",
+      "confidence_score": 3,
+      "lcop_usd_per_tonne": 60.0,
+      "processing_gwp_kg_co2e_per_tonne": 130.0
+    }
+  ]
+}
