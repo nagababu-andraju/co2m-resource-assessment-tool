@@ -1,9 +1,9 @@
 {
-  "data_version": "appendix-j-20261117",
+  "data_version": "appendix-j-20261209",
   "residue_sample_count": 16,
   "residue_mappable_count": 16,
   "total_annual_residue_tons": 2730000.0,
-  "total_co2_potential_tpy": 192700.0,
+  "total_co2_potential_tpy": 199780.0,
   "display_total_residue_mtpy": 3.0,
   "display_total_co2_mtpy": 0.2,
   "material_classes": [

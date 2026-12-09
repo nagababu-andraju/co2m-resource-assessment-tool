@@ -9,7 +9,7 @@ let view;
 let arcgisModules = null;
 let projectBenchmarkRows = [];
 let residueUpdatesById = new Map();
-const RESOURCE_DATA_VERSION = "appendix-j-20261117";
+const RESOURCE_DATA_VERSION = "appendix-j-20261209";
 // These geometries are computed site-level breakeven envelopes for Appendix J.
 // The original polygon styling and single overview are retained.
 // Regenerate only from the project workbook and private master CSV.
@@ -26,9 +26,9 @@ let lastPopupPick = null;
 
 // $80 is the assumed processed-residue selling-price benchmark, not cement's market price.
 const RESIDUE_SELLING_PRICE_USD_PER_TONNE = 80.0;
-const CEMENT_GWP_KG_CO2E_PER_TON = 896.0;
+const CEMENT_GWP_KG_CO2E_PER_TON = 850.0;
 const TRUCKING_COST_USD_PER_TON_MILE = 0.20;
-const TRUCKING_GWP_KG_CO2E_PER_TON_MILE = 3.69;
+const TRUCKING_GWP_KG_CO2E_PER_TON_MILE = 0.20;
 const CEMENT_REPLACEMENT_RATIO = 1.0;
 
 // Public calculator scale assumptions. The base LCOP/GWP come from the selected
@@ -232,7 +232,7 @@ async function loadSummaryCards() {
   if (!response.ok) throw new Error(`Could not load summary.json: HTTP ${response.status}`);
   const summary = await response.json();
   if (summary.data_version !== RESOURCE_DATA_VERSION) {
-    throw new Error("Summary and application versions do not match. Deploy all four update files together.");
+    throw new Error("Summary and application versions do not match. Deploy all five update files together.");
   }
   const rows = Array.from(residueUpdatesById.values());
   const totalResidue = rows.reduce((sum, row) => sum + row.annual_residue_tons, 0);
@@ -250,8 +250,8 @@ async function loadSummaryCards() {
   const co2Card = document.getElementById("totalCO2Potential");
   residueCard.textContent = `${summary.display_total_residue_mtpy.toFixed(1)} Mt/yr`;
   co2Card.textContent = `${summary.display_total_co2_mtpy.toFixed(1)} Mt/yr`;
-  residueCard.title = `Sum of workbook sample rows: ${formatNumber(totalResidue)} tonnes/year (2.73 Mt/yr). Headline follows workbook rounding.`;
-  co2Card.title = `Sum of workbook sample rows: ${formatNumber(totalCO2)} tonnes CO2/year (0.1927 Mt/yr). Headline follows workbook rounding.`;
+  residueCard.title = `Sum of workbook sample rows: ${formatNumber(totalResidue)} tonnes/year (${(totalResidue / 1e6).toFixed(5).replace(/0+$/, "")} Mt/yr). Headline rounded to one decimal.`;
+  co2Card.title = `Sum of workbook sample rows: ${formatNumber(totalCO2)} tonnes CO2/year (${(totalCO2 / 1e6).toFixed(5)} Mt/yr). Headline rounded to one decimal.`;
   populateSelect("userMaterialType", summary.material_classes || []);
   addOptionIfMissing("userMaterialType", "Other", "Other");
 }
@@ -300,14 +300,16 @@ function createLayers(GraphicsLayer) {
 // Source: 2026-11-17 Appendix J "Add to Link" quantities and uptake, paired
 // with project sample LCOP/GWP/location from the residue master v4 file.
 // There are 13 eligible samples. Three lack LCOP/GWP or have zero CO2 uptake.
-// These polygons are enclosing envelopes of geodesic radius circles. Interior
-// gaps are included by generalization; do not interpret every point as feasible.
+// Economic polygon retains its original generalized envelope. Carbon coverage
+// is the union of 13 quantity-adjusted WGS84 disks, clipped at Web Mercator
+// display limits and split at the antimeridian. No road routing is implied.
 const PROJECT_REGION_ASSUMPTIONS = Object.freeze({
-  datasetVersion: "appendix-j-20261117",
+  datasetVersion: "appendix-j-20261209",
   eligibleSamples: 13,
   residueSellingPrice: 80,
-  cementGwp: 896,
-  method: "Conservative 14-sided enclosing envelope of 13 site breakeven circles, quantity-adjusted and derived in a projected CRS. Straight-line screening, not road routing."
+  cementGwp: 850,
+  truckingGwp: 0.20,
+  method: "Original economic envelope; carbon union of 13 quantity-adjusted WGS84 geodesic disks (screening only, not road routing)."
 });
 
 // Model explanations are shared by project overview polygons and user-specific rings.
@@ -318,12 +320,14 @@ const ECONOMIC_RING_EXPLANATION_HTML =
    <p>The $80/tonne value is an assumed price: about half the 2024-2026 cement price of ~$160/tonne, so the substitute stays competitive, and slightly above the levelized cost of production (LCOP). The margin is realistic rather than optimistic.</p>`;
 const CARBON_RING_EXPLANATION_HTML =
   `<p>Ring shows how far each processed residue can be trucked before it loses its carbon advantage over cement.</p>
-   <p><strong>Carbon radius</strong> = (896 kg CO2e/tonne cement reference − processing emissions for residue) ÷ 3.69 kg CO2e per tonne-mile.</p>`;
+   <p><strong>Carbon radius</strong> = max(0, (850 kg CO2e/tonne cement reference − adjusted processing emissions for residue) ÷ 0.20 kg CO2e per tonne-mile).</p>
+   <p>Distances are geodesic screening radii, not practical trucking routes. The map is clipped at Web Mercator latitude limits; zoom out to see distant boundaries.</p>`;
 
 function buildPublicProjectRegions(Graphic) {
   if (PROJECT_REGION_ASSUMPTIONS.datasetVersion !== RESOURCE_DATA_VERSION ||
       PROJECT_REGION_ASSUMPTIONS.residueSellingPrice !== RESIDUE_SELLING_PRICE_USD_PER_TONNE ||
-      PROJECT_REGION_ASSUMPTIONS.cementGwp !== CEMENT_GWP_KG_CO2E_PER_TON) {
+      PROJECT_REGION_ASSUMPTIONS.cementGwp !== CEMENT_GWP_KG_CO2E_PER_TON ||
+      PROJECT_REGION_ASSUMPTIONS.truckingGwp !== TRUCKING_GWP_KG_CO2E_PER_TON_MILE) {
     throw new Error("Project-region model and calculator assumptions disagree. Rebuild the regions.");
   }
   const economicRegion = {
@@ -335,14 +339,114 @@ function buildPublicProjectRegions(Graphic) {
     ]
     ], spatialReference: {wkid:4326}
   };
+  // Recomputed offline from the 13 eligible site benchmarks; no site coordinates published.
   const carbonRegion = {
     type: "polygon", rings: [
     [
-      [-82.76268, 42.93042], [-88.94639, 49.70956], [-93.03585, 51.19806], [-103.57729, 51.02922], [-105.83661, 50.13062],
-      [-107.16849, 48.71284], [-107.43814, 46.97119], [-102.99205, 37.13811], [-98.63304, 33.15520], [-96.81204, 32.45706],
-      [-94.82644, 32.45389], [-90.05415, 34.17891], [-83.37801, 39.59874], [-82.56567, 41.21260], [-82.76268, 42.93042]
+      [-6365230.51,-1371425.15], [-6517884.39,-1478567.96], [-6641811.49,-1561985.26], [-6767562.08,-1643445.97],
+      [-6895141.29,-1722878.79], [-7024550.03,-1800209.62], [-7155784.72,-1875361.77], [-7288836.99,-1948256.18],
+      [-7423693.4,-2018811.78], [-7560335.19,-2086945.75], [-7698738.0,-2152573.88], [-7838871.68,-2215611.0],
+      [-7980700.06,-2275971.36], [-8124180.77,-2333569.12], [-8269265.15,-2388318.84], [-8415898.13,-2440135.97],
+      [-8539231.05,-2481016.75], [-8688538.69,-2527243.14], [-8839203.94,-2570307.19], [-8991147.25,-2610133.02],
+      [-9118681.36,-2640795.34], [-9272741.1,-2674499.88], [-9427821.23,-2704772.95], [-9583820.31,-2731555.74],
+      [-9714444.99,-2751170.08], [-9871849.66,-2771420.69], [-10029861.25,-2788047.16], [-10188362.51,-2801015.12],
+      [-10320734.47,-2809007.32], [-10479820.36,-2815203.16], [-10639051.07,-2817683.55], [-10771764.44,-2816908.3],
+      [-10930938.22,-2812569.04], [-11063430.43,-2806118.42], [-11222131.69,-2794990.32], [-11380402.95,-2780189.26],
+      [-11538125.53,-2761745.98], [-11669058.37,-2743621.46], [-11825477.36,-2718604.09], [-11981029.96,-2690069.15],
+      [-12135612.25,-2658072.66], [-12263618.14,-2628808.87], [-12416168.74,-2590629.49], [-12567483.35,-2549175.28],
+      [-12717479.36,-2504520.37], [-12841413.42,-2464918.78], [-12988798.03,-2414599.21], [-13134664.0,-2361305.29],
+      [-13278953.03,-2305120.92], [-13397951.67,-2256153.96], [-13539219.55,-2194891.81], [-13678779.99,-2130981.51],
+      [-13816598.86,-2064508.67], [-13952647.94,-1995558.2], [-14086904.79,-1924213.87], [-14219352.43,-1850557.96],
+      [-14349979.16,-1774670.92], [-14478778.23,-1696631.03], [-14605747.58,-1616514.14], [-14730889.58,-1534393.45],
+      [-14874587.83,-1436147.06], [-14995797.78,-1349921.97], [-15115213.54,-1261905.12], [-15232852.68,-1172156.71],
+      [-15367880.38,-1065337.28], [-15462885.74,-987688.81], [-15575328.4,-893072.35], [-15667746.32,-813058.06],
+      [-15777132.24,-715677.35], [-15867045.36,-633417.32], [-15973479.14,-533405.37], [-16060978.68,-449001.22],
+      [-16164574.14,-346468.94], [-16249758.18,-260003.94], [-16350636.4,-155040.34], [-16450085.58,-48780.35],
+      [-16548144.19,58759.42], [-16644851.28,167565.82], [-16740246.45,277629.05], [-16834369.73,388942.7],
+      [-16920049.72,492676.18], [-17103924.7,634239.87], [-17294749.75,786695.63], [-17483423.49,942991.69],
+      [-17688666.68,1119297.0], [-17873344.06,1283523.42], [-18074611.02,1468500.46], [-18274155.42,1658018.07],
+      [-18490191.27,1869979.68], [-18633435.95,2014344.63], [-18794008.15,2179721.62], [-18954135.55,2348291.73],
+      [-19114000.97,2520120.27], [-19291655.35,2717076.5], [-19469309.72,2914032.73], [-19753409.03,3244355.45],
+      [-20037508.34,3574678.18], [-20037508.34,4073551.82], [-20037508.34,4572425.46], [-20037508.34,5071299.1],
+      [-20037508.34,5570172.74], [-20037508.34,6069046.38], [-20037508.34,6567920.03], [-20037508.34,7066793.67],
+      [-20037508.34,7565667.31], [-20037508.34,8064540.95], [-20037508.34,8563414.59], [-20037508.34,9062288.23],
+      [-20037508.34,9561161.87], [-20037508.34,10060035.52], [-20037508.34,10558909.16], [-20037508.34,11057782.8],
+      [-20037508.34,11556656.44], [-20037508.34,12055530.08], [-20037508.34,12554403.72], [-20037508.34,13053277.36],
+      [-20037508.34,13552151.0], [-20037508.34,14051024.65], [-20037508.34,14549898.29], [-20037508.34,15048771.93],
+      [-20037508.34,15547645.57], [-20037508.34,16046519.21], [-20037508.34,16545392.85], [-20037508.34,17044266.49],
+      [-20037508.34,17543140.14], [-20037508.34,18042013.78], [-20037508.34,18540887.42], [-20037508.34,19039761.06],
+      [-20037508.34,19538634.7], [-20037508.34,20037508.34], [-19542755.05,20037508.34], [-19048001.76,20037508.34],
+      [-18553248.47,20037508.34], [-18058495.17,20037508.34], [-17563741.88,20037508.34], [-17068988.59,20037508.34],
+      [-16574235.3,20037508.34], [-16079482.0,20037508.34], [-15584728.71,20037508.34], [-15089975.42,20037508.34],
+      [-14595222.13,20037508.34], [-14100468.83,20037508.34], [-13605715.54,20037508.34], [-13110962.25,20037508.34],
+      [-12616208.96,20037508.34], [-12121455.66,20037508.34], [-11626702.37,20037508.34], [-11131949.08,20037508.34],
+      [-10637195.79,20037508.34], [-10142442.49,20037508.34], [-9647689.2,20037508.34], [-9152935.91,20037508.34],
+      [-8658182.62,20037508.34], [-8163429.32,20037508.34], [-7668676.03,20037508.34], [-7173922.74,20037508.34],
+      [-6679169.45,20037508.34], [-6184416.16,20037508.34], [-5689662.86,20037508.34], [-5194909.57,20037508.34],
+      [-4700156.28,20037508.34], [-4205402.99,20037508.34], [-3710649.69,20037508.34], [-3215896.4,20037508.34],
+      [-2721143.11,20037508.34], [-2226389.82,20037508.34], [-1731636.52,20037508.34], [-1236883.23,20037508.34],
+      [-742129.94,20037508.34], [-247376.65,20037508.34], [247376.65,20037508.34], [742129.94,20037508.34],
+      [1236883.23,20037508.34], [1731636.52,20037508.34], [2226389.82,20037508.34], [2721143.11,20037508.34],
+      [3215896.4,20037508.34], [3710649.69,20037508.34], [4205402.99,20037508.34], [4700156.28,20037508.34],
+      [5194909.57,20037508.34], [5689662.86,20037508.34], [6184416.16,20037508.34], [6679169.45,20037508.34],
+      [7173922.74,20037508.34], [7668676.03,20037508.34], [8163429.32,20037508.34], [8658182.62,20037508.34],
+      [9152935.91,20037508.34], [9647689.2,20037508.34], [10142442.49,20037508.34], [10637195.79,20037508.34],
+      [11131949.08,20037508.34], [11626702.37,20037508.34], [12121455.66,20037508.34], [12616208.96,20037508.34],
+      [13110962.25,20037508.34], [13605715.54,20037508.34], [14100468.83,20037508.34], [14595222.13,20037508.34],
+      [15089975.42,20037508.34], [15584728.71,20037508.34], [16079482.0,20037508.34], [16574235.3,20037508.34],
+      [17068988.59,20037508.34], [17563741.88,20037508.34], [18058495.17,20037508.34], [18553248.47,20037508.34],
+      [19048001.76,20037508.34], [19542755.05,20037508.34], [20037508.34,20037508.34], [20037508.34,19538634.7],
+      [20037508.34,19039761.06], [20037508.34,18540887.42], [20037508.34,18042013.78], [20037508.34,17543140.14],
+      [20037508.34,17044266.49], [20037508.34,16545392.85], [20037508.34,16046519.21], [20037508.34,15547645.57],
+      [20037508.34,15048771.93], [20037508.34,14549898.29], [20037508.34,14051024.65], [20037508.34,13552151.0],
+      [20037508.34,13053277.36], [20037508.34,12554403.72], [20037508.34,12055530.08], [20037508.34,11556656.44],
+      [20037508.34,11057782.8], [20037508.34,10558909.16], [20037508.34,10060035.52], [20037508.34,9561161.87],
+      [20037508.34,9062288.23], [20037508.34,8563414.59], [20037508.34,8064540.95], [20037508.34,7565667.31],
+      [20037508.34,7066793.67], [20037508.34,6567920.03], [20037508.34,6069046.38], [20037508.34,5570172.74],
+      [20037508.34,5071299.1], [20037508.34,4572425.46], [20037508.34,4073551.82], [20037508.34,3574678.18],
+      [19757986.33,3911211.74], [19535234.3,4183659.06], [19327470.03,4440471.31], [19135005.09,4680119.45],
+      [18938501.76,4925957.95], [18757642.35,5152761.19], [18572423.48,5385065.55], [18403636.04,5596373.26],
+      [18230453.83,5812393.83], [18052354.9,6033301.55], [17892031.87,6230739.64], [17727075.05,6432161.18],
+      [17557015.0,6637669.47], [17406797.6,6817142.69], [17225851.36,7030474.57], [17065430.74,7216755.86],
+      [16899648.35,7406222.35], [16728041.99,7598876.48], [16550109.53,7794696.73], [16458602.48,7893779.4],
+      [16365306.06,7993631.55], [16270145.0,8094240.87], [16173041.03,8195592.19], [16006661.17,8366108.57],
+      [15865123.53,8507849.71], [15685684.62,8680200.44], [15499413.91,8854019.03], [15305855.68,9029079.39],
+      [15104534.11,9205105.39], [14937556.39,9346399.36], [14808700.11,9452516.48], [14721009.36,9523278.92],
+      [14541191.98,9664706.69], [14402317.98,9770557.96], [14307764.0,9840951.05], [14113780.02,9981133.5],
+      [13963901.92,10085565.25], [13861835.69,10154759.69], [13705442.88,10257779.73], [13598945.49,10325863.49],
+      [13435782.55,10426945.42], [13324695.53,10493545.17], [13096882.17,10624549.74], [12921022.81,10720600.11],
+      [12801379.13,10783442.77], [12556290.0,10905909.49], [12303459.67,11023523.7], [12042942.77,11135581.3],
+      [11842587.78,11215538.23], [11706698.79,11266721.74], [11429509.02,11363572.63], [11145398.29,11452438.97],
+      [10854810.16,11532577.61], [10558292.92,11603275.21], [10256498.54,11663866.58], [9950177.83,11713753.57],
+      [9640171.42,11752423.47], [9327396.54,11779465.85], [9012830.12,11794586.79], [8697488.66,11797619.4],
+      [8382406.03,11788530.0], [8068610.29,11767419.34], [7757100.82,11734518.89], [7448827.04,11690182.38],
+      [7144669.77,11634873.35], [6845426.12,11569149.47], [6551798.35,11493644.75], [6264386.95,11409050.81],
+      [6123171.42,11363572.63], [5914609.88,11291641.75], [5642840.24,11189298.36], [5378524.79,11080292.29],
+      [5121839.64,10965366.4], [4996390.44,10905909.49], [4811847.56,10814477.15], [4691238.29,10752147.07],
+      [4513939.0,10656791.82], [4340945.65,10559436.59], [4172208.42,10460329.58], [4062050.68,10393400.99],
+      [3900260.52,10291886.1], [3742533.06,10189209.43], [3588778.53,10085565.25], [3577682.64,10077901.69],
+      [3446675.45,9966284.33], [3270404.65,9811653.25], [3142313.22,9696108.81], [2976740.11,9542792.27],
+      [2856295.23,9428462.33], [2738904.97,9314770.49], [2624441.72,9201774.51], [2476164.61,9052280.93],
+      [2368058.93,8941090.76], [2262486.2,8830736.72], [2159337.74,8721247.86], [2025397.87,8576649.47],
+      [1927507.77,8469265.31], [1800227.75,8327533.33], [1676456.38,8187477.11], [1555993.06,8049112.14],
+      [1438648.89,7912445.99], [1324246.02,7777479.46], [1212617.09,7644207.63], [1107450.98,7517273.49],
+      [964848.89,7283868.37], [836676.6,7072185.37], [712444.97,6865604.06], [571986.09,6630721.82],
+      [435841.95,6402097.39], [284925.48,6148039.69], [138400.33,5901237.27], [-4284.17,5661249.19],
+      [-143615.03,5427666.67], [-280025.2,5200111.28], [-430475.64,4950880.95], [-578209.9,4708377.88],
+      [-723666.67,4472182.66], [-898925.56,4191509.27], [-1106614.88,3873054.74], [-1314304.2,3554600.22],
+      [-1521993.52,3236145.69], [-1799575.67,2835291.43], [-1954046.5,2619462.66], [-2093521.02,2429166.64],
+      [-2233618.96,2242461.39], [-2358819.91,2079411.63], [-2516399.49,1879326.82], [-2675390.21,1683260.69],
+      [-2819869.98,1510146.21], [-2965825.05,1340133.89], [-3113404.85,1173174.34], [-3246068.02,1027300.06],
+      [-3397108.14,866022.92], [-3533066.68,725175.92], [-3705412.26,552446.04], [-3792634.32,467475.25],
+      [-3880584.19,383440.52], [-3969282.5,300348.5], [-4058749.33,218207.17], [-4221788.26,72779.15],
+      [-4313508.95,-6646.35], [-4406069.16,-85078.62], [-4574847.28,-223706.93], [-4669846.82,-299277.31],
+      [-4746494.11,-358974.95], [-4843124.71,-432632.48], [-4921094.7,-490774.15], [-5019399.54,-562452.7],
+      [-5098724.48,-618982.53], [-5198740.89,-688608.59], [-5279448.16,-743464.91], [-5381207.03,-810957.85],
+      [-5463318.53,-864073.39], [-5629432.9,-967899.73], [-5734541.48,-1031119.77], [-5819343.55,-1080745.3],
+      [-5904782.05,-1129508.54], [-5990856.91,-1177393.01], [-6143016.54,-1259025.64], [-6252888.72,-1315604.39],
+      [-6365230.51,-1371425.15]
     ]
-    ], spatialReference: {wkid:4326}
+    ], spatialReference: {wkid:3857}
   };
   publicEconomicRegionLayer.removeAll();
   publicCarbonRegionLayer.removeAll();
@@ -360,7 +464,8 @@ function buildPublicProjectRegions(Graphic) {
       outline:{color:[43,108,176,0.60],width:1.5}},
     attributes: {region_name:"Project Carbon Screening Region"},
     popupTemplate: {title:"{region_name}",
-      content:CARBON_RING_EXPLANATION_HTML}
+      content:CARBON_RING_EXPLANATION_HTML +
+         "<p>Project region: union of the 13 eligible quantity-adjusted carbon screening areas.</p>"}
   }));
 }
 
@@ -503,8 +608,8 @@ function attachMapPopupInteraction() {
 async function fitProjectRegions() {
   if (!view || !publicEconomicRegionLayer) return;
   try {
-    const graphics = [publicEconomicRegionLayer,publicCarbonRegionLayer]
-      .filter(Boolean).flatMap(layer => layer.graphics.toArray());
+    // Preserve a useful regional opening view; the new carbon coverage is near-continental/global.
+    const graphics = publicEconomicRegionLayer.graphics.toArray();
     if (graphics.length) {
       await view.goTo({target:graphics,padding:{top:30,right:30,bottom:30,left:30}});
     }
@@ -618,7 +723,7 @@ function calculateTheoreticalCO2Value() {
 
   let uptake =
     0.785 * (cao - 0.56 * caco3 - 0.7 * so3)
-    + 1.01 * mgo
+    + 1.09 * mgo
     + 0.71 * na2o
     + 0.47 * (k2o - 0.63 * kcl);
 
@@ -754,6 +859,15 @@ function showScenarioView() {
   for (const layer of userScenarioLayers()) layer.visible = true;
 }
 
+// ArcGIS geodesic buffers are designed for large/global-scale distances.
+function buildUserCarbonGeometry(location, miles) {
+  const { Point, geodesicBufferOperator } = arcgisModules;
+  const center = new Point({longitude:location.longitude,latitude:location.latitude,spatialReference:{wkid:4326}});
+  const geometry = geodesicBufferOperator.execute(center, miles, {unit:"miles",maxDeviation:0.5});
+  if (!geometry || geometry.type !== "polygon") throw new Error("Could not create the carbon screening area.");
+  return geometry;
+}
+
 function addUserMaterialToMap(location, values) {
   const { Graphic, Circle } = arcgisModules;
   closeMapPopup();
@@ -772,7 +886,7 @@ function addUserMaterialToMap(location, values) {
   }
   if (Number.isFinite(values.carbonRadius) && values.carbonRadius > 0) {
     userCarbonRingLayer.add(new Graphic({
-      geometry:new Circle({center:location,geodesic:true,numberOfPoints:180,radius:values.carbonRadius,radiusUnit:"miles"}),
+      geometry:buildUserCarbonGeometry(location, values.carbonRadius),
       symbol:{type:"simple-fill",color:[35,98,210,0.10],outline:{color:[16,74,190,1],width:3.5,style:"dash"}},
       attributes:values,
       popupTemplate:{title:"My material: carbon breakeven",content:
@@ -913,7 +1027,7 @@ async function evaluateUserMaterial(autoUpdate = false) {
         if (!screen || screen.x<12 || screen.y<12 ||
             screen.x>view.width-12 || screen.y>view.height-12) {
           const allGraphics=[...publicEconomicRegionLayer.graphics.toArray(),
-            ...publicCarbonRegionLayer.graphics.toArray(),...scenarioGraphics()];
+            ...userEconomicRingLayer.graphics.toArray(),...userMaterialLayer.graphics.toArray()];
           await view.goTo({target:allGraphics,padding:{top:25,right:25,bottom:25,left:25}});
         }
       } catch(err) { console.warn('Could not include remote material location in map',err); }
@@ -977,7 +1091,7 @@ async function loadArcGISModules() {
     throw new Error("ArcGIS Maps SDK did not load. Check the script tag in index.html and internet connection.");
   }
 
-  const [Map, MapView, GraphicsLayer, Graphic, Circle, Point, locator, Legend, Expand, LayerList] = await window.$arcgis.import([
+  const [Map, MapView, GraphicsLayer, Graphic, Circle, Point, locator, Legend, Expand, LayerList, geodesicBufferOperator] = await window.$arcgis.import([
     "@arcgis/core/Map.js",
     "@arcgis/core/views/MapView.js",
     "@arcgis/core/layers/GraphicsLayer.js",
@@ -987,10 +1101,12 @@ async function loadArcGISModules() {
     "@arcgis/core/rest/locator.js",
     "@arcgis/core/widgets/Legend.js",
     "@arcgis/core/widgets/Expand.js",
-    "@arcgis/core/widgets/LayerList.js"
+    "@arcgis/core/widgets/LayerList.js",
+    "@arcgis/core/geometry/operators/geodesicBufferOperator.js"
   ]);
+  if (!geodesicBufferOperator.isLoaded()) await geodesicBufferOperator.load();
 
-  return { Map, MapView, GraphicsLayer, Graphic, Circle, Point, locator, Legend, Expand, LayerList };
+  return { Map, MapView, GraphicsLayer, Graphic, Circle, Point, locator, Legend, Expand, LayerList, geodesicBufferOperator };
 }
 
 async function main() {
