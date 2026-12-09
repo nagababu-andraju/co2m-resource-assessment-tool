@@ -1,5 +1,5 @@
 {
-  "data_version": "appendix-j-20261117",
+  "data_version": "appendix-j-20261209",
   "source_workbook": "Appendix J _Nag.xlsx",
   "source_sheet": "Add to Link",
   "units": "Source kt/year; website tonnes/year internally",
@@ -32,9 +32,9 @@
       "sample_id": "OTP_CC_DSA_01",
       "sample_number": 4,
       "annual_residue_tons": 130000.0,
-      "best_co2_uptake_wt_pct": 5.1,
+      "best_co2_uptake_wt_pct": 8.7,
       "best_co2_uptake_kg_per_ton_residue": 51.0,
-      "co2_potential_tpy": 6630.0
+      "co2_potential_tpy": 11310.0
     },
     {
       "sample_id": "OTP_BS_DSA_01",
@@ -64,17 +64,17 @@
       "sample_id": "LO_U1_FA_01",
       "sample_number": 8,
       "annual_residue_tons": 80000.0,
-      "best_co2_uptake_wt_pct": 10.0,
+      "best_co2_uptake_wt_pct": 8.0,
       "best_co2_uptake_kg_per_ton_residue": 100.0,
-      "co2_potential_tpy": 8000.0
+      "co2_potential_tpy": 6400.0
     },
     {
       "sample_id": "LO_U2_FA_01",
       "sample_number": 9,
       "annual_residue_tons": 60000.0,
-      "best_co2_uptake_wt_pct": 10.0,
+      "best_co2_uptake_wt_pct": 8.0,
       "best_co2_uptake_kg_per_ton_residue": 100.0,
-      "co2_potential_tpy": 6000.0
+      "co2_potential_tpy": 4800.0
     },
     {
       "sample_id": "PCA_BIOMASSASH_01",
@@ -112,9 +112,9 @@
       "sample_id": "AM_RIVERDALE_STEELSLAG_01",
       "sample_number": 14,
       "annual_residue_tons": 200000.0,
-      "best_co2_uptake_wt_pct": 11.5,
+      "best_co2_uptake_wt_pct": 14.1,
       "best_co2_uptake_kg_per_ton_residue": 115.0,
-      "co2_potential_tpy": 23000.0
+      "co2_potential_tpy": 28200.0
     },
     {
       "sample_id": "MRY_U1_FA_01",
